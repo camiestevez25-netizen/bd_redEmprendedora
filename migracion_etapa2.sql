@@ -1,5 +1,5 @@
 --======================================================================
--- Etapa 2: mapa de stands
+-- Etapa 2: mejoras antes del final 
 -- Cambios para la base que YA EXISTE (Railway, servicio Postgres-5ZI3).
 -- Para armar una base nueva no hace falta: alcanza con red_emprendedora_db.sql.
 -- Correr UNA sola vez en PgAdmin, después de mergear el backend nuevo
@@ -39,4 +39,16 @@ CREATE TABLE IF NOT EXISTS CELDA_MAPA (
     TIPO VARCHAR(30) NOT NULL,
     CONSTRAINT FK_CELDA_EVENTO FOREIGN KEY (ID_EVENTO) REFERENCES EVENTO (ID_EVENTO),
     CONSTRAINT UQ_CELDA_POSICION UNIQUE (ID_EVENTO, FILA, COLUMNA)
+);
+
+-- 5) Tokens de "Olvidé mi contraseña" 
+CREATE TABLE IF NOT EXISTS TOKEN_RECUPERACION (
+    ID_TOKEN SERIAL PRIMARY KEY,
+    TOKEN_HASH VARCHAR(64) NOT NULL UNIQUE,
+    ID_USUARIO INT NOT NULL,
+    FECHA_VENCIMIENTO TIMESTAMP NOT NULL,
+    USADO BOOLEAN NOT NULL DEFAULT FALSE,
+    FECHA_CREACION TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT FK_TOKEN_USUARIO FOREIGN KEY (ID_USUARIO)
+        REFERENCES USUARIO (ID_USUARIO) ON DELETE CASCADE
 );
