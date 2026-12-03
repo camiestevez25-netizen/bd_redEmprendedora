@@ -1,5 +1,5 @@
 --======================================================================
--- Etapa 2: mapa de stands
+-- Etapa 2: mejoras antes del final 
 -- Cambios para la base que YA EXISTE (Railway, servicio Postgres-5ZI3).
 -- Para armar una base nueva no hace falta: alcanza con red_emprendedora_db.sql.
 -- Correr UNA sola vez en PgAdmin, después de mergear el backend nuevo
@@ -40,3 +40,33 @@ CREATE TABLE IF NOT EXISTS CELDA_MAPA (
     CONSTRAINT FK_CELDA_EVENTO FOREIGN KEY (ID_EVENTO) REFERENCES EVENTO (ID_EVENTO),
     CONSTRAINT UQ_CELDA_POSICION UNIQUE (ID_EVENTO, FILA, COLUMNA)
 );
+
+-- 5) Tokens de "Olvidé mi contraseña" 
+CREATE TABLE IF NOT EXISTS TOKEN_RECUPERACION (
+    ID_TOKEN SERIAL PRIMARY KEY,
+    TOKEN_HASH VARCHAR(64) NOT NULL UNIQUE,
+    ID_USUARIO INT NOT NULL,
+    FECHA_VENCIMIENTO TIMESTAMP NOT NULL,
+    USADO BOOLEAN NOT NULL DEFAULT FALSE,
+    FECHA_CREACION TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT FK_TOKEN_USUARIO FOREIGN KEY (ID_USUARIO)
+        REFERENCES USUARIO (ID_USUARIO) ON DELETE CASCADE
+);
+
+-- 6) Fotos de la feria (Lou): solo el link de Cloudinary y su código para borrarla
+CREATE TABLE IF NOT EXISTS FOTO_EVENTO (
+    ID_FOTO SERIAL PRIMARY KEY,
+    URL VARCHAR(500) NOT NULL,
+    ID_PUBLICO VARCHAR(255) NOT NULL,
+    FECHA_SUBIDA TIMESTAMP NOT NULL DEFAULT NOW(),
+    ID_EVENTO INT NOT NULL REFERENCES EVENTO (ID_EVENTO) ON DELETE CASCADE,
+    ID_USUARIO INT NOT NULL REFERENCES USUARIO (ID_USUARIO)
+);
+
+-- 7) Localidades: partido (Lou)
+--    La restricción da error si ya existe: en ese caso no pasa nada, ya estaba.
+ALTER TABLE LOCALIDAD ADD COLUMN IF NOT EXISTS PARTIDO VARCHAR(50);
+ALTER TABLE LOCALIDAD ADD CONSTRAINT UQ_LOCALIDAD_NOMBRE_PARTIDO
+    UNIQUE (NOMBRE_LOCALIDAD, PARTIDO);
+
+-- 8) Después de esta migración, correr carga_localidades_ba.sql
