@@ -87,3 +87,17 @@ ALTER TABLE EVENTO ADD COLUMN IF NOT EXISTS CUPO_POR_RUBRO INTEGER NOT NULL DEFA
 --     Solo las que siguen en SIN_PAGO: si se vuelve a correr, no toca las pendientes.
 UPDATE STAND SET ESTADO_PAGO = 'PAGADO'
 WHERE ESTADO_STAND = false AND ID_USUARIO IS NOT NULL AND ESTADO_PAGO = 'SIN_PAGO';
+
+-- 12) Rubros (Canu): el backend solo acepta estos tipos de emprendimiento
+-- 12a) Control: usuarias con un rubro que no está en la lista
+SELECT ID_USUARIO, NOMBRE, TIPO_EMPRENDIMIENTO
+FROM USUARIO
+WHERE TIPO_EMPRENDIMIENTO IS NOT NULL
+  AND TIPO_EMPRENDIMIENTO NOT IN ('Gastronomía', 'Indumentaria', 'Artesanías', 'Decoración',
+                                  'Cosmética natural', 'Plantas', 'Accesorios', 'Otro');
+
+-- 12b) Si el control devolvió filas: pasarlas a 'Otro' para que el cupo las cuente
+UPDATE USUARIO SET TIPO_EMPRENDIMIENTO = 'Otro'
+WHERE TIPO_EMPRENDIMIENTO IS NOT NULL
+  AND TIPO_EMPRENDIMIENTO NOT IN ('Gastronomía', 'Indumentaria', 'Artesanías', 'Decoración',
+                                  'Cosmética natural', 'Plantas', 'Accesorios', 'Otro');
